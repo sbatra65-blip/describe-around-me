@@ -272,7 +272,9 @@ async function depthOf(src,W,H,useTilt,low=false){
   const cellD=(c,g=7)=>{const z=[];const cx=c%g,cy=c/g|0;for(let j=cy*h/g|0;j<(cy+1)*h/g;j+=2)for(let i=cx*w/g|0;i<(cx+1)*w/g;i+=2)z.push(D[(j|0)*w+(i|0)]*s);z.sort((a,b)=>a-b);return z[z.length*.3|0]};
   // stairs going down lie wholly below eye level; a full flight going up rises above it
   const below=cells=>{if(!u)return false;const j=Math.min(...cells.map(c=>c/7|0))*h/7;return -(u[1]*(j-h/2)/f+u[2])>.12};
-  return{near,at,s,low:fl||{things:[],drops:[],fit:0},slope,below,cellD,centre:m[m.length>>1],tilt:!!u}}
+  // share of some g x g grid cells that is level with the floor; null when no floor is in view
+  const flat=(cells,g)=>{if(!fl?.H)return null;let n=0,q=0;for(const c of cells){const cx=c%g,cy=c/g|0;for(let j=cy*h/g|0;j<((cy+1)*h/g|0);j+=2)for(let i=cx*w/g|0;i<((cx+1)*w/g|0);i+=2){n++;if(Math.abs(fl.H[j*w+i])<.15)q++}}return n?q/n:null};
+  return{near,at,s,low:fl||{things:[],drops:[],fit:0},slope,below,cellD,flat,centre:m[m.length>>1],tilt:!!u}}
 
 /* ---------- stairs ---------- */
 const STAIR_ON=.5,STAIR_FLOOR=.65;
@@ -314,7 +316,7 @@ async function goodObjects(src,W,H){if(!more.objects)return null;
   if(out.some(o=>o.n==='couch'&&o.p>.7))for(const o of out)if(o.n==='bed')o.n='dining table';
   for(let i=out.length;i--;)if(out[i].n==='bed'&&out[i].p<TOUGH.bed)out.splice(i,1);
   return out.filter((o,i)=>!out.some((q,j)=>j<i&&overlap(q.b,o.b)>.6)).map(o=>({n:known(o.n),b:o.b}))}
-const HOME=['door','switchboard','cupboard','drawers','shelf','mirror','washing machine','stove','tap','window','curtain','fan'],HOME_ON={door:.6,switchboard:.65,cupboard:.72,drawers:.65,shelf:.65,mirror:.8,'washing machine':.8,stove:.7,tap:.7,window:.75,curtain:.7,fan:.85},MINOR=new Set(['window','curtain','fan']);   // minor things are only said on a tap
+const HOME=['door','switchboard','cupboard','drawers','shelf','mirror','washing machine','stove','tap','window','curtain','fan'],HOME_ON={door:.6,switchboard:.65,cupboard:.72,drawers:.65,shelf:.65,mirror:.8,'washing machine':.8,stove:.7,tap:.7,window:.75,curtain:.7,fan:.85},MINOR=new Set(['window','curtain','fan']),UPRIGHT=new Set(['door','switchboard','cupboard','drawers','shelf','mirror','washing machine','window','curtain','fan']),STEPLIKE=new Set(['drawers','cupboard','shelf']);   // minor things are only said on a tap
 const hs=document.createElement('canvas');hs.width=hs.height=256;const hx=hs.getContext('2d',{willReadFrequently:true});
 async function homeThings(src,W,H){if(!more.home)return[];shrink(src,0,0,W,H,hx,256);const px=hx.getImageData(0,0,256,256).data,n=65536,x=new Float32Array(3*n),M=[.485,.456,.406],S=[.229,.224,.225];
   for(let i=0;i<n;i++)for(let c=0;c<3;c++)x[c*n+i]=(px[i*4+c]/255-M[c])/S[c];
@@ -426,9 +428,13 @@ async function look(src,W,H,live){
   const hi=$('lang').value==='hi',items=[];
   for(const o of objs)items.push({name:nameOf(o.n),n0:o.n,mv:live?movingOf(o.n,o.b):null,dir:third(o.b[0]+o.b[2]/2),d:bySize(o.n,o.b,c.width,c.height)??(dep?dep.at(o.b):null),b:o.b});
   const sv=z.status==='fulfilled'&&z.value;
-  for(const t of home){const ds=dep?t.cells.map(c=>dep.cellD(c,8)*(dep.k||1)).sort((a,b)=>a-b):[];items.push({name:nameOf(t.n),n0:t.n,home:true,dir:third(t.x),d:ds.length?ds[ds.length*.25|0]:null,b:t.b})}
+  // a drain slab with holes looks like a switchboard, but these things never lie flat on the ground
+  if(dep)home=home.filter(t=>!(UPRIGHT.has(t.n)&&dep.flat(t.cells,8)>.6));
+  for(const t of home){const ds=dep?t.cells.map(c=>dep.cellD(c,8)*(dep.k||1)).sort((a,b)=>a-b):[];items.push({name:nameOf(t.n),n0:t.n,home:true,cells:t.cells,dir:third(t.x),d:ds.length?ds[ds.length*.25|0]:null,b:t.b})}
   // second opinion: a weak "stairs" exactly where the depth map shows an object on a flat floor is that object, such as a carton
   if(dep&&sv&&sv.cells.length&&sv.zoom&&dep.low.fit>.8&&dep.low.things.some(q=>sv.cells.filter(c=>{const x=(c%7+.5)/7,y=((c/7|0)+.5)/7;return x>q.b[0]-.08&&x<q.b[0]+q.b[2]+.08&&y>q.b[1]-.08&&y<q.b[1]+q.b[3]+.08}).length>=.6*sv.cells.length)){sv.cells=[];if(live)notStairsAt=now()}
+  // a flight of steps looks like a chest of drawers: where the stairs are, only stairs are said
+  if(sv&&sv.cells.length)for(let i=items.length;i--;){const t=items[i];if(t.home&&STEPLIKE.has(t.n0)&&t.cells.filter(c=>sv.cells.includes((((c/8|0)+.5)/8*7|0)*7+((c%8+.5)/8*7|0))).length>=.5*t.cells.length)items.splice(i,1)}
   if(dep&&!(sv&&sv.cells.length)){                                             // on stairs every step stands above the floor, so stairs are left to the stairs warning
     const inside=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]))/(a[2]*a[3]||1);
     const lo=dep.low.things.find(q=>!items.some(t=>t.b&&inside(q.b,t.b)>(t.home?.8:.4)&&(!t.home||t.d===null||Math.abs(t.d-q.d)<.8)));         // the nearest one that has no name yet
