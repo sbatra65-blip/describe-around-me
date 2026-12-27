@@ -58,5 +58,3 @@ To run your own copy, fork this repository and turn on GitHub Pages, or serve th
 The code and the models trained for this project are under the [Apache License 2.0](LICENSE): free to use, change and share, with no warranty.
 
 Third-party parts keep their own licences: D-FINE-S (`objects.onnx`), Depth Anything V2 Small, TensorFlow.js and COCO-SSD are Apache-2.0, and ONNX Runtime Web is MIT. Training photos are credited in the model files above.
-
-This project began as part of [Fog Assist](https://github.com/sbatra65-blip/fog-assist), a fog filter with voice alerts for riders and drivers.
