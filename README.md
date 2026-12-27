@@ -20,16 +20,25 @@ This is an experimental aid, not a safety device. **It does not replace a white 
 - People and vehicles, and whether they are coming closer: "Person coming, 4 metres."
 - Objects on the floor and steps down: "Object on floor, 1 metre."
 - Indian vehicles such as auto, car, bus and truck, or "Vehicle" when it is not sure
-- Things at home: sofa, table, chair, bed, drawers, shelf, switchboard, door and more
+- Things at home: sofa, table, chair, bed, drawers, shelf, switchboard and more
+- Doors and rooms, while walking indoors: "Door ahead, 3 metres." "Kitchen ahead." It knows kitchen, bathroom, bedroom and living room, from the things in them.
+- Fruits and vegetables, when you stand still and hold one up or face a stall: "Bitter gourd." It cannot tell whether food is fresh or safe to eat.
 
 Sentences are short, and only one is spoken at a time. A more urgent warning can interrupt.
 
 ## How to use it
 
-1. Open the link in Safari (iPhone) or Chrome (Android). Use Wi-Fi the first time, because it downloads about 70 MB of models.
+1. Open the link in Safari (iPhone) or Chrome (Android). Use Wi-Fi the first time, because it downloads about 85 MB of models.
 2. Tap the large button, then allow the camera and motion access.
 3. Hold the phone upright at chest height, camera facing forward.
 4. Walk with your cane. It speaks every few steps, and when you stop or turn. Tap for more detail. Swipe down to pause.
+
+### When the phone hangs on your chest
+
+Choose the camera before you start:
+
+- **Back camera, screen towards you.** The button cannot be reached, so stand still and knock twice on the phone for a description. This needs motion access.
+- **Front camera, screen facing out.** The whole screen becomes the button. Touch anywhere for a description, swipe down to pause, and hold for one second to get the other buttons back. The front camera is usually worse in low light, and distances are less certain until "Set distance" is done.
 
 It speaks English and Hindi, and can use your own screen reader instead of its own voice.
 
@@ -42,6 +51,7 @@ One HTML file, `index.html`, with no build step. It uses TensorFlow.js for fast 
 | `stairs.onnx` | Finds stairs | [STAIRS.md](STAIRS.md) |
 | `vehicles.onnx` | Names Indian vehicles | [VEHICLES.md](VEHICLES.md) |
 | `objects.onnx`, `home.onnx` | Name things in homes and shops | [OBJECTS.md](OBJECTS.md) |
+| `produce.onnx` | Names fruits and vegetables | [PRODUCE.md](PRODUCE.md) |
 
 Distances and objects on the floor come from a depth model, Depth Anything V2 Small, which is loaded from Hugging Face.
 
