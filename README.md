@@ -33,6 +33,10 @@ Sentences are short, and only one is spoken at a time. A more urgent warning can
 3. Hold the phone upright at chest height, camera facing forward.
 4. Walk with your cane. It speaks every few steps, and when you stop or turn. Tap for more detail. Swipe down to pause.
 
+### If the phone gets hot
+
+Turn on **Cool mode**. While you walk and nothing is near, it checks less often and uses a smaller depth picture for every second look. When something is near or coming, it checks at full rate. Some warnings can come later. The big button also turns dark to save power. With Cool mode on or off, the app says so when the phone has become much slower, which usually means that it is hot.
+
 ### When the phone hangs on your chest
 
 Choose the camera before you start:
